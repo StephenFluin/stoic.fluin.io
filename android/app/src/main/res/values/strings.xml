@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Stoic</string>
+    <string name="channel_daily">Daily meditation</string>
+    <string name="channel_daily_desc">A reminder with the day\'s meditation at the time you choose</string>
+</resources>
