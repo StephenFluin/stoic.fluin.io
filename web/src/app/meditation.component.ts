@@ -35,38 +35,74 @@ function getErrorMessage(error: unknown): string {
   selector: 'app-meditation',
   standalone: true,
   template: `
-    <button type="button" class="app-brand app-brand-button" (click)="goToToday()">
-      Meditations
-    </button>
-    <main aria-label="Daily meditation content">
-      <div class="glass-panel">
-        @if (currentMeditation()) {
-          <div class="header">
-            <button (click)="prevDay()">&#8592;</button>
-            <div class="date-display">{{ currentDateDisplay() }}</div>
-            <button (click)="nextDay()">&#8594;</button>
-          </div>
+    <header class="site-header">
+      <a class="logo" href="/" (click)="goToToday($event)">Meditations</a>
+      <nav aria-label="Site">
+        <a href="https://fluin.io">fluin.io</a>
+      </nav>
+    </header>
 
-          <h1 class="title">{{ currentMeditation()?.meditation }}</h1>
-          <div class="description" [innerHTML]="parsedDescription()"></div>
+    <main id="page">
+      <article class="meditation" aria-live="polite">
+        @if (currentMeditation(); as meditation) {
+          <p class="meditation-meta">
+            <time [attr.datetime]="currentDateDisplay()">{{ currentDateDisplay() }}</time>
+            @if (meditation.theme) {
+              <span class="meditation-theme">{{ meditation.theme }}</span>
+            }
+          </p>
+          <h1>{{ meditation.meditation }}</h1>
+          <div class="meditation-content" [innerHTML]="parsedDescription()"></div>
         } @else {
-          <div class="loading">
-            <p>Loading meditations...</p>
+          <div aria-busy="true">
+            <span class="visually-hidden">Loading the meditation</span>
+            <div class="skeleton skeleton-meta"></div>
+            <div class="skeleton skeleton-title"></div>
+            <div class="skeleton skeleton-line"></div>
+            <div class="skeleton skeleton-line"></div>
+            <div class="skeleton skeleton-line short"></div>
           </div>
         }
-      </div>
-      <div class="actions">
-        @if (!isSubscribed()) {
-          <button class="primary-btn" [disabled]="isWorking()" (click)="subscribe()">
-            Get these daily
-          </button>
-        } @else {
-          <button class="secondary-btn" [disabled]="isWorking()" (click)="unsubscribe()">
-            Unsubscribe
-          </button>
+
+        <nav class="day-nav" aria-label="Other days">
+          <a class="day-nav-prev" [href]="'/day/' + previousDateDisplay()" (click)="prevDay($event)">
+            <span class="day-nav-label">&larr; Previous day</span>
+            <span class="day-nav-date">{{ previousDateDisplay() }}</span>
+          </a>
+          <a class="day-nav-next" [href]="'/day/' + nextDateDisplay()" (click)="nextDay($event)">
+            <span class="day-nav-label">Next day &rarr;</span>
+            <span class="day-nav-date">{{ nextDateDisplay() }}</span>
+          </a>
+        </nav>
+        @if (!isToday()) {
+          <a class="today-link" href="/" (click)="goToToday($event)">Back to today</a>
         }
-      </div>
+
+        <section class="subscribe" aria-labelledby="subscribe-heading">
+          <h2 id="subscribe-heading">Daily reminders</h2>
+          @if (!isSubscribed()) {
+            <p>Get each day's meditation as a notification in this browser.</p>
+            <button type="button" class="button" [disabled]="isWorking()" (click)="subscribe()">
+              Get these daily
+            </button>
+          } @else {
+            <p>This browser gets each day's meditation as a notification.</p>
+            <button type="button" class="button secondary" [disabled]="isWorking()" (click)="unsubscribe()">
+              Unsubscribe
+            </button>
+          }
+        </section>
+      </article>
     </main>
+
+    <footer class="footer">
+      <span>&copy; Stephen Fluin</span>
+      <nav aria-label="Footer">
+        <a href="https://fluin.io">fluin.io</a>
+        <a href="https://fluin.io/blog">Blog</a>
+        <a href="https://fluin.io/projects">Projects</a>
+      </nav>
+    </footer>
   `,
 })
 export class MeditationComponent {
@@ -103,6 +139,10 @@ export class MeditationComponent {
     const dd = String(targetDate.getDate()).padStart(2, '0');
     return `${yyyy}-${mm}-${dd}`;
   });
+
+  previousDateDisplay = computed(() => this.formatDate(this.shiftDate(this.currentDate(), -1)));
+  nextDateDisplay = computed(() => this.formatDate(this.shiftDate(this.currentDate(), 1)));
+  isToday = computed(() => this.currentDateDisplay() === this.formatDate(new Date()));
 
   currentMeditation = computed(() => {
     const date = this.currentDateDisplay();
@@ -378,29 +418,28 @@ export class MeditationComponent {
     }
   }
 
-  prevDay() {
-    this.currentDate.update((date) => {
-      const next = new Date(date);
-      next.setDate(next.getDate() - 1);
-      return next;
-    });
-
+  prevDay(event?: Event) {
+    event?.preventDefault();
+    this.currentDate.update((date) => this.shiftDate(date, -1));
     void this.router.navigateByUrl(this.getPathForDate(this.currentDateDisplay()));
   }
 
-  nextDay() {
-    this.currentDate.update((date) => {
-      const next = new Date(date);
-      next.setDate(next.getDate() + 1);
-      return next;
-    });
-
+  nextDay(event?: Event) {
+    event?.preventDefault();
+    this.currentDate.update((date) => this.shiftDate(date, 1));
     void this.router.navigateByUrl(this.getPathForDate(this.currentDateDisplay()));
   }
 
-  goToToday() {
+  goToToday(event?: Event) {
+    event?.preventDefault();
     this.currentDate.set(new Date());
     void this.router.navigateByUrl('/');
+  }
+
+  private shiftDate(date: Date, days: number): Date {
+    const shifted = new Date(date);
+    shifted.setDate(shifted.getDate() + days);
+    return shifted;
   }
 
   async subscribe() {

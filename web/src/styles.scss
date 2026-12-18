@@ -1,205 +1,360 @@
-:root {
-  --bg-color: #0f172a;
-  --text-primary: #f8fafc;
-  --text-secondary: #94a3b8;
-  --glass-bg: rgba(30, 41, 59, 0.7);
-  --glass-border: rgba(255, 255, 255, 0.1);
-  --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-  --accent-color: #38bdf8;
-  --accent-hover: #0ea5e9;
-  --btn-bg: rgba(56, 189, 248, 0.1);
-}
+/* Follows fluin.io: Montserrat for the interface, Source Serif 4 for reading, Roboto Mono for dates,
+   charcoal header and footer bars, and light or dark from the visitor's preference. */
 
 * {
-  box-sizing: border-box;
   margin: 0;
   padding: 0;
+  box-sizing: border-box;
 }
 
-html,
+:root {
+  --font-sans: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --font-mono: 'Roboto Mono', ui-monospace, monospace;
+
+  color-scheme: light;
+  --page-background: #ffffff;
+  --surface-background: #ffffff;
+  --subtle-background: rgba(53, 63, 73, 0.1);
+  --text-color: #383f49;
+  --muted-text-color: #59626d;
+  --link-color: #005a8c;
+  --link-hover-color: #003b5c;
+  --border-color: rgba(0, 0, 0, 0.1);
+  --footer-background: #4f565c;
+  --header-background: #2a2f33;
+  --on-dark-text-color: rgba(255, 255, 255, 0.95);
+  --on-dark-muted-color: rgba(255, 255, 255, 0.8);
+  --on-dark-link-color: #9fd3ff;
+  --selection-background: rgba(0, 90, 140, 0.2);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page-background: #15181b;
+    --surface-background: #1f2428;
+    --subtle-background: rgba(255, 255, 255, 0.04);
+    --text-color: #dde1e6;
+    --muted-text-color: #a3acb6;
+    --link-color: #7cc4ff;
+    --link-hover-color: #b3dbff;
+    --border-color: rgba(255, 255, 255, 0.14);
+    --footer-background: #1f2428;
+    --header-background: #0b0d0f;
+    --selection-background: rgba(124, 196, 255, 0.3);
+  }
+}
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+}
+
+html {
+  background-color: var(--page-background);
+  accent-color: var(--link-color);
+}
+
 body {
-  min-height: 100%;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  color: var(--text-color);
+  background-color: var(--page-background);
 }
 
-body {
-  font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
-  background-color: var(--bg-color);
-  color: var(--text-primary);
-  min-height: 100vh;
-  overflow-x: hidden;
-  background: radial-gradient(circle at top right, #1e293b, var(--bg-color));
+::selection {
+  background-color: var(--selection-background);
 }
 
-button {
-  font-family: inherit;
-  cursor: pointer;
-  border: none;
-  background: none;
-  color: var(--text-primary);
-  transition: all 0.2s ease;
+:focus-visible {
+  outline: 2px solid var(--link-color);
+  outline-offset: 3px;
+  border-radius: 2px;
 }
 
-.glass-panel {
-  background: var(--glass-bg);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid var(--glass-border);
-  border-radius: 24px;
-  box-shadow: var(--glass-shadow);
-  padding: 2.5rem;
-  max-width: 600px;
-  width: 90%;
+a {
+  color: var(--link-color);
+  font-weight: bold;
+  text-decoration: none;
 }
 
-app-root {
-  min-height: 100vh;
+a:hover {
+  color: var(--link-hover-color);
+}
+
+p {
+  line-height: 1.5;
+}
+
+h1 {
+  font-size: clamp(30px, 6vw, 40px);
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 12px 0 24px;
+  text-wrap: balance;
+}
+
+/* Rule fills the rest of the heading's last line, as on fluin.io */
+h2 {
+  font-size: 28px;
+  margin: 48px 0 16px;
+  overflow: hidden;
+}
+
+h2::after {
+  content: '';
+  display: inline-block;
+  vertical-align: middle;
   width: 100%;
+  margin: 0 -100% 0 20px;
+  border-top: 1px solid var(--border-color);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+app-root,
+app-meditation {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  padding: 1.5rem;
-
-  .app-brand {
-    font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
-    text-transform: uppercase;
-    letter-spacing: 4px;
-    font-size: 0.85rem;
-    color: var(--text-secondary);
-    margin-bottom: 2rem;
-    opacity: 0.7;
-    text-align: center;
-  }
-
-  .app-brand-button {
-    background: transparent;
-    border: 0;
-    padding: 0;
-    cursor: pointer;
-  }
-
-  .header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 2rem;
-  }
-
-  .date-display {
-    font-size: 1.25rem;
-    font-weight: 600;
-    color: var(--accent-color);
-    text-transform: uppercase;
-    letter-spacing: 2px;
-  }
-
-  button {
-    font-size: 1.5rem;
-    padding: 0.5rem 1rem;
-    border-radius: 12px;
-    outline: none;
-  }
-
-  button:hover {
-    background: var(--glass-border);
-  }
-
-  .title {
-    font-family: ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
-    font-size: 2.5rem;
-    margin-bottom: 1.5rem;
-    line-height: 1.2;
-  }
-
-  .description {
-    font-size: 1.1rem;
-    line-height: 1.7;
-    color: var(--text-secondary);
-    margin-bottom: 3rem;
-  }
-
-  .description em {
-    color: var(--text-primary);
-    font-style: italic;
-  }
-
-  .description p {
-    margin-bottom: 1rem;
-  }
-
-  .actions {
-    display: flex;
-    justify-content: center;
-    margin-top: 1.5rem;
-  }
-
-  .primary-btn {
-    background: var(--accent-color);
-    color: #000;
-    font-size: 1rem;
-    font-weight: 600;
-    padding: 1rem 2rem;
-    border-radius: 50px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    box-shadow: 0 4px 15px rgba(56, 189, 248, 0.4);
-  }
-
-  .primary-btn:hover {
-    background: var(--accent-hover);
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(56, 189, 248, 0.6);
-  }
-
-  .secondary-btn {
-    background: transparent;
-    color: var(--text-primary);
-    font-size: 1rem;
-    font-weight: 600;
-    padding: 1rem 2rem;
-    border-radius: 50px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    border: 1px solid var(--glass-border);
-  }
-
-  .secondary-btn:hover {
-    background: var(--glass-border);
-    transform: translateY(-2px);
-  }
-
-  .primary-btn:disabled,
-  .secondary-btn:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-    transform: none;
-  }
-
-  .loading {
-    text-align: center;
-    padding: 2rem;
-  }
+  min-height: 100vh;
 }
 
 app-meditation {
-  min-height: 100vh;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
+  flex: 1;
 }
 
-@media (max-width: 640px) {
-  app-root,
-  app-meditation {
-    padding: 0.5rem;
+/* HEADER */
+
+.site-header {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  height: 75px;
+  padding: 0 32px;
+  background-color: var(--header-background);
+}
+
+.site-header :focus-visible,
+.footer :focus-visible {
+  outline-color: white;
+}
+
+.site-header .logo {
+  color: var(--on-dark-text-color);
+  font-size: 32px;
+  font-weight: bold;
+}
+
+.site-header nav {
+  margin-left: auto;
+}
+
+.site-header nav a {
+  color: var(--on-dark-muted-color);
+  font-weight: normal;
+  text-transform: uppercase;
+}
+
+.site-header nav a:hover {
+  color: var(--on-dark-text-color);
+}
+
+/* MEDITATION */
+
+main {
+  flex: 1;
+  padding: 48px 32px 0;
+}
+
+/* About 75 characters per line, like a fluin.io post */
+.meditation {
+  max-width: 44rem;
+  margin: 0 auto;
+}
+
+.meditation-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--muted-text-color);
+  font-size: 14px;
+}
+
+.meditation-meta time {
+  font-family: var(--font-mono);
+}
+
+.meditation-theme {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.meditation-content {
+  font-family: var(--font-serif);
+  font-size: 1.125rem;
+  line-height: 1.7;
+}
+
+.meditation-content p + p {
+  margin-top: 16px;
+}
+
+.skeleton {
+  border-radius: 6px;
+  background: var(--border-color);
+  margin-bottom: 16px;
+}
+
+.skeleton-meta {
+  height: 18px;
+  width: 40%;
+}
+
+.skeleton-title {
+  height: 40px;
+  width: 80%;
+  margin: 24px 0;
+}
+
+.skeleton-line {
+  height: 18px;
+  width: 100%;
+}
+
+.skeleton-line.short {
+  width: 65%;
+}
+
+/* Previous and next day, styled like fluin.io's post navigation */
+.day-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 40px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border-color);
+}
+
+.day-nav a {
+  padding: 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+}
+
+.day-nav-next {
+  text-align: right;
+}
+
+.day-nav-label {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--muted-text-color);
+  font-size: 14px;
+  font-weight: normal;
+}
+
+.day-nav-date {
+  font-family: var(--font-mono);
+}
+
+.today-link {
+  display: inline-block;
+  margin-top: 16px;
+}
+
+.subscribe p {
+  margin-bottom: 16px;
+}
+
+.button {
+  padding: 10px 18px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--page-background);
+  background: var(--link-color);
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--link-hover-color);
+}
+
+.button.secondary {
+  color: var(--text-color);
+  background: transparent;
+  border: 1px solid var(--border-color);
+}
+
+.button.secondary:hover {
+  background: var(--subtle-background);
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* FOOTER */
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 32px;
+  margin-top: 3rem;
+  padding: 24px 32px;
+  background: var(--footer-background);
+  color: var(--on-dark-muted-color);
+  font-size: 14px;
+}
+
+.footer a {
+  color: var(--on-dark-text-color);
+}
+
+.footer a:hover {
+  color: var(--on-dark-link-color);
+}
+
+.footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+
+@media (max-width: 600px) {
+  .site-header {
+    padding: 0 16px;
   }
 
-  .glass-panel {
-    width: 100%;
-    max-width: none;
-    padding: 1.25rem;
-    border-radius: 18px;
+  .site-header .logo {
+    font-size: 26px;
+  }
+
+  main {
+    padding: 32px 16px 0;
+  }
+
+  .day-nav {
+    gap: 8px;
+  }
+
+  .day-nav a {
+    padding: 12px;
   }
 }
