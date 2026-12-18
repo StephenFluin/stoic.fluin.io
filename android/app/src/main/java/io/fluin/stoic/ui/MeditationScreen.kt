@@ -34,7 +34,9 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -60,11 +62,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -85,8 +85,6 @@ import java.time.temporal.ChronoUnit
 private const val PAGE_COUNT = 20_001
 private const val CENTER = PAGE_COUNT / 2
 
-private val longDate = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)
-private val shortDate = DateTimeFormatter.ofPattern("EEE, MMM d")
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -149,24 +147,22 @@ fun MeditationScreen(requestedDate: LocalDate?, onRequestHandled: () -> Unit) {
         }
     }
 
-    val appBarBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
+    val bar = LocalBarColors.current
 
     Scaffold(
-        modifier = Modifier.nestedScroll(appBarBehavior.nestedScrollConnection),
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
                 title = {
-                    Text(
-                        "Meditations",
-                        fontFamily = FontFamily.Serif,
-                        fontWeight = FontWeight.SemiBold,
-                    )
+                    Text("Meditations", fontWeight = FontWeight.Bold, fontSize = 24.sp)
                 },
                 actions = {
                     if (currentDate != today) {
-                        TextButton(onClick = { scope.launch { pager.animateScrollToPage(pageFor(today)) } }) {
-                            Text("Today")
+                        TextButton(
+                            onClick = { scope.launch { pager.animateScrollToPage(pageFor(today)) } },
+                            colors = ButtonDefaults.textButtonColors(contentColor = bar.content),
+                        ) {
+                            Text("TODAY", fontWeight = FontWeight.Normal)
                         }
                     }
                     IconButton(
@@ -179,12 +175,16 @@ fun MeditationScreen(requestedDate: LocalDate?, onRequestHandled: () -> Unit) {
                         Icon(Icons.Filled.Notifications, contentDescription = "Daily reminder")
                     }
                 },
-                scrollBehavior = appBarBehavior,
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = bar.background,
+                    titleContentColor = bar.content,
+                    actionIconContentColor = bar.content,
+                ),
             )
         },
         bottomBar = {
             DayNavigator(
-                label = if (currentDate == today) "Today" else currentDate.format(shortDate),
+                label = if (currentDate == today) "Today" else currentDate.toString(),
                 onPrevious = { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } },
                 onNext = { scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } },
                 onPickDate = { showDatePicker = true },
@@ -251,7 +251,14 @@ private fun DayNavigator(
                 IconButton(onClick = onPrevious) {
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Previous day")
                 }
-                TextButton(onClick = onPickDate) { Text(label, style = MaterialTheme.typography.titleSmall) }
+                TextButton(onClick = onPickDate) {
+                    Text(
+                        label,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontFamily = if (label == "Today") Montserrat else RobotoMono,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
                 IconButton(onClick = onNext) {
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Next day")
                 }
@@ -299,7 +306,9 @@ private fun MeditationPage(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.height(16.dp))
-                FilledTonalButton(onClick = { attempt++ }) { Text("Retry") }
+                Button(onClick = { attempt++ }, shape = RoundedCornerShape(6.dp)) {
+                    Text("Retry", fontWeight = FontWeight.Bold)
+                }
             }
             is PageState.Ready -> MeditationContent(s.meditation, isToday)
         }
@@ -316,32 +325,49 @@ private fun MeditationContent(meditation: Meditation, isToday: Boolean) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Column(Modifier.widthIn(max = 640.dp).fillMaxWidth()) {
-            Text(
-                (if (isToday) "Today · " else "") + meditation.date.format(longDate),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    meditation.date.toString(),
+                    fontFamily = RobotoMono,
+                    fontSize = 14.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if (isToday) {
+                    Text(
+                        "TODAY",
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 0.6.sp,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            }
             meditation.theme?.let {
                 Spacer(Modifier.height(4.dp))
                 Text(
                     it.uppercase(),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    letterSpacing = 1.2.sp,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 0.6.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(16.dp))
             Text(
                 meditation.title,
                 modifier = Modifier.semantics { heading() },
-                style = MaterialTheme.typography.headlineMedium,
-                fontFamily = FontFamily.Serif,
-                fontWeight = FontWeight.SemiBold,
+                fontSize = 30.sp,
+                lineHeight = 36.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onBackground,
             )
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(24.dp))
             Text(
                 markdownToAnnotated(meditation.description),
-                style = MaterialTheme.typography.bodyLarge.copy(fontSize = 18.sp, lineHeight = 30.sp),
+                fontFamily = SourceSerif,
+                fontSize = 18.sp,
+                lineHeight = 30.sp,
+                color = MaterialTheme.colorScheme.onBackground,
             )
             Spacer(Modifier.height(32.dp))
         }

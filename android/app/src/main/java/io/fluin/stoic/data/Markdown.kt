@@ -16,7 +16,7 @@ fun markdownToAnnotated(text: String): AnnotatedString = buildAnnotatedString {
         append(text, index, match.range.first)
         val bold = match.groups[1]?.value
         if (bold != null) {
-            withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append(bold) }
+            withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(bold) }
         } else {
             withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { append(match.groups[2]!!.value) }
         }

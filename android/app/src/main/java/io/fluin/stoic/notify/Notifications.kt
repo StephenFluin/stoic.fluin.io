@@ -49,7 +49,7 @@ object Notifications {
 
         val builder = NotificationCompat.Builder(context, CHANNEL_DAILY)
             .setSmallIcon(R.drawable.ic_notification)
-            .setColor(0xFFB1934F.toInt())
+            .setColor(0xFF005A8C.toInt())
             .setContentIntent(open)
             .setAutoCancel(true)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)

@@ -31,7 +31,7 @@ object ReminderScheduler {
         if (canUseExactAlarms(context)) {
             alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pending)
         } else {
-            // Without the exact-alarm permission Android may delay this by a few minutes.
+            // Without the exact-alarm permission Android may deliver this up to an hour late.
             alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pending)
         }
     }

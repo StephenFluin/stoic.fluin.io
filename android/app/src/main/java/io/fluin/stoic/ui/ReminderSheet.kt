@@ -34,6 +34,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -84,6 +85,7 @@ fun ReminderSheet(onDismiss: () -> Unit) {
             Text(
                 "Daily reminder",
                 style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(horizontal = 24.dp),
             )
             Spacer(Modifier.height(8.dp))
@@ -130,7 +132,7 @@ fun ReminderSheet(onDismiss: () -> Unit) {
                 )
             } else if (settings.enabled && !exactAllowed && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 Notice(
-                    text = "Allow alarms so the reminder arrives exactly on time instead of a few minutes late.",
+                    text = "Allow alarms so the reminder arrives right on time. Without it, Android may deliver it up to an hour late.",
                     action = "Allow",
                     onAction = {
                         context.startActivity(
