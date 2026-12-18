@@ -184,6 +184,11 @@ export class MeditationComponent {
         name: 'description',
         content: `${dateLabel}: ${description}`,
       });
+      this.meta.updateTag({ property: 'og:title', content: meditation.meditation });
+      this.meta.updateTag({ property: 'og:description', content: description });
+      this.meta.updateTag({ property: 'og:url', content: `https://stoic.fluin.io/day/${dateLabel}` });
+      this.meta.updateTag({ property: 'og:type', content: 'article' });
+      this.meta.updateTag({ property: 'og:site_name', content: 'Daily Stoic Meditations' });
     });
 
     this.router.events.subscribe((event) => {

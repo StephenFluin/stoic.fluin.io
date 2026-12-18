@@ -72,7 +72,6 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.fluin.stoic.data.Meditation
 import io.fluin.stoic.data.MeditationRepository
 import io.fluin.stoic.data.markdownToAnnotated
-import io.fluin.stoic.data.markdownToPlain
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
@@ -375,13 +374,10 @@ private fun MeditationContent(meditation: Meditation, isToday: Boolean) {
 }
 
 private fun shareIntent(meditation: Meditation): Intent {
-    val text = buildString {
-        append(meditation.title).append("\n\n")
-        append(markdownToPlain(meditation.description)).append("\n\n")
-        append("${MeditationRepository.API_BASE}/day/${meditation.date}")
-    }
-    return Intent.createChooser(
-        Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text),
-        null,
-    )
+    val link = "${MeditationRepository.API_BASE}/day/${meditation.date}"
+    val send = Intent(Intent.ACTION_SEND)
+        .setType("text/plain")
+        .putExtra(Intent.EXTRA_TEXT, link)
+        .putExtra(Intent.EXTRA_TITLE, meditation.title)
+    return Intent.createChooser(send, null)
 }

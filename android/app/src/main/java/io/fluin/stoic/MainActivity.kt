@@ -44,8 +44,12 @@ class MainActivity : ComponentActivity() {
         intent.requestedDate()?.let { requestedDate = it }
     }
 
-    private fun Intent.requestedDate(): LocalDate? =
-        getStringExtra(EXTRA_DATE)?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+    private fun Intent.requestedDate(): LocalDate? {
+        getStringExtra(EXTRA_DATE)?.let { return runCatching { LocalDate.parse(it) }.getOrNull() }
+        val link = data ?: return null
+        val day = Regex("""^/day/(\d{4}-\d{2}-\d{2})/?$""").find(link.path.orEmpty())?.groupValues?.get(1)
+        return day?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: LocalDate.now()
+    }
 
     companion object {
         const val EXTRA_DATE = "date"

@@ -308,6 +308,29 @@ app.post('/api/scheduler/push', async (req: express.Request, res: express.Respon
  */
 
 /**
+ * Lets Android open stoic.fluin.io links in the app (android/). Served here rather than from
+ * public/ because express.static skips dot-directories like .well-known.
+ * The fingerprint is the signing certificate's SHA-256: `keytool -list -v` on the keystore.
+ */
+const ANDROID_ASSET_LINKS = [
+  {
+    relation: ['delegate_permission/common.handle_all_urls'],
+    target: {
+      namespace: 'android_app',
+      package_name: 'io.fluin.stoic',
+      sha256_cert_fingerprints: [
+        '2E:E2:53:E1:BD:57:B2:B0:FE:73:70:8F:96:60:CC:02:F6:76:B7:51:CE:29:6B:83:7E:88:DE:11:94:2F:37:6C',
+      ],
+    },
+  },
+];
+
+app.get('/.well-known/assetlinks.json', (_req: express.Request, res: express.Response) => {
+  res.set('Cache-Control', 'public, max-age=3600');
+  res.json(ANDROID_ASSET_LINKS);
+});
+
+/**
  * Serve static files from /browser
  */
 app.use(
